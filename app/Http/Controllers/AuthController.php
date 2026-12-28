@@ -40,7 +40,7 @@ class AuthController extends Controller
         ]);
 
         if($login){
-            return "login success!";
+            return redirect()->route('dashboard');
         }else{
             return "Email & password not match!";
         }
@@ -50,5 +50,9 @@ class AuthController extends Controller
 
     public function user(){
         return Auth::user();
+    }
+
+    public function dashboard(){
+        return view('admin.dashboard');
     }
 }
