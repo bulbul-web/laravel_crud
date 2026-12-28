@@ -55,10 +55,10 @@
                     <a href="#"
                        class="nav-link">
 
-                        <i class="nav-icon bi bi-people"></i>
+                        <i class="nav-icon bi bi-tv"></i>
 
                         <p>
-                            Users
+                            Channels
                             <i class="nav-arrow bi bi-chevron-right"></i>
                         </p>
 
@@ -68,15 +68,15 @@
 
                         <li class="nav-item">
                             <a href="#" class="nav-link">
-                                <i class="nav-icon bi bi-circle"></i>
-                                <p>All Users</p>
+                                <i class="nav-icon bi bi-grid"></i>
+                                <p>Category</p>
                             </a>
                         </li>
 
                         <li class="nav-item">
                             <a href="#" class="nav-link">
-                                <i class="nav-icon bi bi-circle"></i>
-                                <p>Add User</p>
+                                <i class="nav-icon bi bi-hdd-network"></i>
+                                <p>Server</p>
                             </a>
                         </li>
 
@@ -89,7 +89,7 @@
 
                         <i class="nav-icon bi bi-trophy"></i>
 
-                        <p>Matches</p>
+                        <p>Feature Slide</p>
 
                     </a>
                 </li>

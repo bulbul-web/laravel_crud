@@ -40,9 +40,9 @@ class AuthController extends Controller
         ]);
 
         if($login){
-            return redirect()->route('dashboard');
+            return redirect()->route('admin.dashboard');
         }else{
-            return "Email & password not match!";
+            return redirect()->back()->with('error', 'Check again!');
         }
 
         // dd($login);
@@ -54,5 +54,14 @@ class AuthController extends Controller
 
     public function dashboard(){
         return view('admin.dashboard');
+    }
+
+    public function logout(){
+        Auth::logout();
+
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
+
+        return redirect('/');
     }
 }

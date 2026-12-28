@@ -13,10 +13,16 @@
         <div class="card-body login-card-body">
           <p class="login-box-msg">Sign in to start your session</p>
 
-          <form action="{{ route('login') }}" method="post">
+          @if(session('error'))
+              <p style="color: red;">
+                  {{ session('error') }}
+              </p>
+          @endif
+
+          <form action="{{ route('user.login') }}" method="post">
             <div class="input-group mb-1">
               <div class="form-floating">
-                <input id="loginEmail" type="email" name="email" class="form-control" value="" placeholder="" />
+                <input id="loginEmail" type="email" name="email" class="form-control" value="{{ old('email') }}" placeholder="" />
                 <label for="loginEmail">Email</label>
               </div>
               <div class="input-group-text">
