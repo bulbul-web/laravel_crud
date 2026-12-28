@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-
 use Illuminate\Http\Request;
+use Auth;
 
 class AuthController extends Controller
 {
@@ -28,5 +28,27 @@ class AuthController extends Controller
 
         // return redirect()->route('regi')->with('success', 'Registration successful!');
         return redirect()->back()->with('success', 'Registration successfully!');
+    }
+
+    public function login(Request $request){
+        //return $request->all();
+        // return get_class_methods(Auth::getFacadeRoot());
+        // return get_class_methods(Auth::guard());
+        $login = Auth::attempt([
+            "email"     => $request->email,
+            "password" => $request->password
+        ]);
+
+        if($login){
+            return "login success!";
+        }else{
+            return "Email & password not match!";
+        }
+
+        // dd($login);
+    }
+
+    public function user(){
+        return Auth::user();
     }
 }

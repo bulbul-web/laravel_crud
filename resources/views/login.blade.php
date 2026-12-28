@@ -3,19 +3,20 @@
       <div class="card card-outline card-primary">
         <div class="card-header">
           <a
-            href="../index2.html"
+            href="https://playvanaa.com/"
             class="link-dark text-center link-offset-2 link-opacity-100 link-opacity-50-hover"
+            target="_blank"
           >
-            <h1 class="mb-0"><b>Admin</b>LTE</h1>
+            <h1 class="mb-0"><b>Playvanaa</b></h1>
           </a>
         </div>
         <div class="card-body login-card-body">
           <p class="login-box-msg">Sign in to start your session</p>
 
-          <form action="../index3.html" method="post">
+          <form action="{{ route('login') }}" method="post">
             <div class="input-group mb-1">
               <div class="form-floating">
-                <input id="loginEmail" type="email" class="form-control" value="" placeholder="" />
+                <input id="loginEmail" type="email" name="email" class="form-control" value="" placeholder="" />
                 <label for="loginEmail">Email</label>
               </div>
               <div class="input-group-text">
@@ -24,7 +25,7 @@
             </div>
             <div class="input-group mb-1">
               <div class="form-floating">
-                <input id="loginPassword" type="password" class="form-control" placeholder="" />
+                <input id="loginPassword" type="password" name="password" class="form-control" placeholder="" />
                 <label for="loginPassword">Password</label>
               </div>
               <div class="input-group-text">
