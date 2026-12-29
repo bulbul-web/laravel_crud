@@ -1,45 +1,241 @@
-
 @extends('layouts.admin')
 
 @section('title', 'Categories')
 
-{{-- Tabulator CSS --}}
-@push('styles')
-
-<link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/tabulator-tables@6.7.1/dist/css/tabulator_bootstrap5.min.css"
->
-
-@endpush
-
-
 @section('content')
 
-{{-- Page Header --}}
+<!-- Page Header -->
 <div class="app-content-header">
-
     <div class="container-fluid">
-
         <div class="row">
-
             <div class="col-sm-6">
                 <h1 class="mb-0 fs-3">Categories</h1>
             </div>
 
             <div class="col-sm-6">
-
                 <ol class="breadcrumb float-sm-end">
-
                     <li class="breadcrumb-item">
                         <a href="{{ route('admin.dashboard') }}">Home</a>
                     </li>
-
-                    <li class="breadcrumb-item active">
-                        Categories
-                    </li>
-
+                    <li class="breadcrumb-item active">Categories</li>
                 </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Main Content -->
+<div class="app-content">
+    <div class="container-fluid">
+
+        <!-- Message -->
+        <div id="message"></div>
+
+        <div class="card">
+
+            <!-- Card Header -->
+            <div class="card-header d-flex justify-content-between align-items-center">
+
+                <h3 class="card-title">Category List</h3>
+
+                <button class="btn btn-primary btn-sm"
+                    onclick="addCategory()">
+
+                    <i class="bi bi-plus-circle"></i>
+                    Add Category
+
+                </button>
+
+            </div>
+
+
+            <!-- Card Body -->
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th width="60">ID</th>
+                                <th>Name</th>
+                                <th>Slug</th>
+                                <th>Sort Order</th>
+                                <th>Status</th>
+                                <th width="160">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="categoryTable">
+
+                            @forelse($categories as $category)
+
+                                <tr id="category-{{ $category['id'] }}">
+
+                                    <td>{{ $category['id'] }}</td>
+
+                                    <td class="category-name">
+                                        {{ $category['name'] }}
+                                    </td>
+
+                                    <td class="category-slug">
+                                        {{ $category['slug'] }}
+                                    </td>
+
+                                    <td class="category-order">
+                                        {{ $category['sort_order'] ?? '-' }}
+                                    </td>
+
+                                    <td class="category-status">
+
+                                        @if($category['is_active'])
+                                            <span class="badge text-bg-success">
+                                                Active
+                                            </span>
+                                        @else
+                                            <span class="badge text-bg-danger">
+                                                Inactive
+                                            </span>
+                                        @endif
+
+                                    </td>
+
+                                    <td>
+
+                                        <button
+                                            class="btn btn-sm btn-primary"
+                                            onclick="editCategory(
+                                                {{ $category['id'] }},
+                                                @js($category['name']),
+                                                {{ $category['sort_order'] ?? 0 }},
+                                                {{ $category['is_active'] }}
+                                            )">
+
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+
+                                        <button
+                                            class="btn btn-sm btn-danger"
+                                            onclick="deleteCategory({{ $category['id'] }})">
+
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+
+                                    </td>
+
+                                </tr>
+
+                            @empty
+
+                                <tr>
+                                    <td colspan="6" class="text-center">
+                                        No categories found.
+                                    </td>
+                                </tr>
+
+                            @endforelse
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <div class="card-footer text-body-secondary small">
+                Total Categories: <span id="totalCategories">{{ count($categories) }}</span>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ================================= -->
+<!-- ADD CATEGORY MODAL -->
+<!-- ================================= -->
+
+<div class="modal fade" id="addModal" tabindex="-1">
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">Add Category</h5>
+
+                <button type="button" class="btn-close"
+                    data-bs-dismiss="modal"></button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <form id="addForm">
+
+                    <div class="mb-3">
+
+                        <label class="form-label">Category Name</label>
+
+                        <input type="text"
+                            id="add_name"
+                            class="form-control"
+                            placeholder="Enter category name"
+                            required>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">Sort Order</label>
+
+                        <input type="number"
+                            id="add_order"
+                            class="form-control"
+                            placeholder="Enter sort order">
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">Status</label>
+
+                        <select id="add_status" class="form-select">
+
+                            <option value="1">Active</option>
+                            <option value="0">Inactive</option>
+
+                        </select>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+
+                    Close
+
+                </button>
+
+                <button type="button"
+                    class="btn btn-primary"
+                    id="saveCategoryBtn"
+                    onclick="storeCategory()">
+
+                    Save Category
+
+                </button>
 
             </div>
 
@@ -50,113 +246,87 @@
 </div>
 
 
-{{-- Main Content --}}
-<div class="app-content">
+<!-- ================================= -->
+<!-- EDIT CATEGORY MODAL -->
+<!-- ================================= -->
 
-    <div class="container-fluid">
+<div class="modal fade" id="editModal" tabindex="-1">
 
-        <div class="card">
+    <div class="modal-dialog">
 
-            {{-- Card Header --}}
-            <div class="card-header">
+        <div class="modal-content">
 
-                <h3 class="card-title">Category List</h3>
+            <div class="modal-header">
 
-                <div class="card-tools">
+                <h5 class="modal-title">Edit Category</h5>
 
-                    <div class="input-group input-group-sm"
-                         style="width: 250px">
+                <button type="button" class="btn-close"
+                    data-bs-dismiss="modal"></button>
 
-                        <span class="input-group-text">
-                            <i class="bi bi-search"></i>
-                        </span>
+            </div>
 
-                        <input
-                            type="search"
-                            id="table-filter"
+            <div class="modal-body">
+
+                <form id="editForm">
+
+                    <input type="hidden" id="edit_id">
+
+                    <div class="mb-3">
+
+                        <label class="form-label">Category Name</label>
+
+                        <input type="text"
+                            id="edit_name"
                             class="form-control"
-                            placeholder="Search category..."
-                        >
+                            required>
 
                     </div>
 
-                </div>
+                    <div class="mb-3">
 
-            </div>
+                        <label class="form-label">Sort Order</label>
 
+                        <input type="number"
+                            id="edit_order"
+                            class="form-control">
 
-            {{-- Card Body --}}
-            <div class="card-body">
-
-                {{-- API Error --}}
-                @if($error)
-
-                    <div class="alert alert-danger">
-                        {{ $error }}
                     </div>
 
-                @endif
+                    <div class="mb-3">
 
+                        <label class="form-label">Status</label>
 
-                {{-- Export Buttons --}}
-                <div class="d-flex gap-2 mb-3 flex-wrap">
+                        <select id="edit_status" class="form-select">
 
-                    <button
-                        type="button"
-                        id="export-csv"
-                        class="btn btn-sm btn-outline-secondary">
+                            <option value="1">Active</option>
+                            <option value="0">Inactive</option>
 
-                        <i class="bi bi-filetype-csv me-1"></i>
-                        Export CSV
+                        </select>
 
-                    </button>
+                    </div>
 
-
-                    <button
-                        type="button"
-                        id="export-json"
-                        class="btn btn-sm btn-outline-secondary">
-
-                        <i class="bi bi-filetype-json me-1"></i>
-                        Export JSON
-
-                    </button>
-
-
-                    <button
-                        type="button"
-                        id="print-table"
-                        class="btn btn-sm btn-outline-secondary">
-
-                        <i class="bi bi-printer me-1"></i>
-                        Print
-
-                    </button>
-
-                </div>
-
-
-                {{-- DataTable --}}
-                <div id="categories-table"></div>
-
-
-                {{-- Pagination --}}
-                <div
-                    id="table-pagination"
-                    class="d-flex flex-wrap gap-2 justify-content-end mt-3">
-                </div>
+                </form>
 
             </div>
 
+            <div class="modal-footer">
 
-            {{-- Card Footer --}}
-            <div class="card-footer text-body-secondary small">
+                <button type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal">
 
-                Total Categories: {{ count($categories) }}
+                    Close
 
-                <span class="float-end">
-                    Powered by Tabulator
-                </span>
+                </button>
+
+                <button type="button"
+                    class="btn btn-primary"
+                    id="updateCategoryBtn"
+                    onclick="updateCategory()">
+
+                    Update Category
+
+                </button>
 
             </div>
 
@@ -169,215 +339,331 @@
 @endsection
 
 
-{{-- JavaScript --}}
 @push('scripts')
-
-<script src="https://cdn.jsdelivr.net/npm/tabulator-tables@6.7.1/dist/js/tabulator.min.js"></script>
 
 <script>
 
-document.addEventListener('DOMContentLoaded', function () {
+// API Proxy Routes
+const storeUrl = @json(route('category.store'));
+const updateUrl = @json(route('category.update'));
+const deleteUrl = @json(url('/category/delete'));
+const listUrl = @json(route('category.list'));
 
-    // Laravel থেকে API Data গ্রহণ
-    const categories = {{ Illuminate\Support\Js::from($categories) }};
+const csrfToken = @json(csrf_token());
 
 
-    // Status Badge
-    function statusBadge(cell) {
+// =================================
+// COMMON FUNCTIONS
+// =================================
 
-        const value = Number(cell.getValue());
+// Show Message
+function showMessage(message, type = 'success') {
 
-        const badge = document.createElement('span');
+    const box = document.getElementById('message');
 
-        if (value === 1) {
+    const alert = document.createElement('div');
 
-            badge.className = 'badge text-bg-success';
-            badge.textContent = 'Active';
+    alert.className =
+        `alert alert-${type} alert-dismissible fade show`;
 
-        } else {
+    alert.textContent = message;
 
-            badge.className = 'badge text-bg-danger';
-            badge.textContent = 'Inactive';
+    const close = document.createElement('button');
 
+    close.type = 'button';
+    close.className = 'btn-close';
+    close.setAttribute('data-bs-dismiss', 'alert');
+
+    alert.appendChild(close);
+
+    box.replaceChildren(alert);
+
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+
+}
+
+
+// API response check
+async function getResult(response) {
+
+    const result = await response.json();
+
+    if (!response.ok || result.status === false) {
+
+        throw new Error(
+            result.message || 'Something went wrong!'
+        );
+
+    }
+
+    return result;
+
+}
+
+
+// Refresh Table without page reload
+async function refreshCategories() {
+
+    const response = await fetch(listUrl, {
+        headers: {
+            'Accept': 'text/html'
         }
-
-        return badge;
-    }
-
-
-    // Date Formatter
-    function dateFormatter(cell) {
-
-        const value = cell.getValue();
-
-        if (!value) return '-';
-
-        const date = new Date(value);
-
-        if (isNaN(date.getTime())) return '-';
-
-        return date.toLocaleDateString('en-GB', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric'
-        });
-
-    }
-
-
-    // Initialize DataTable
-    const table = new Tabulator('#categories-table', {
-
-        data: categories,
-
-        layout: 'fitColumns',
-
-        placeholder: 'No Categories Found',
-
-        pagination: true,
-
-        paginationMode: 'local',
-
-        paginationElement: document.getElementById('table-pagination'),
-
-        paginationSize: 10,
-
-        paginationSizeSelector: [10, 25, 50, 100],
-
-        movableColumns: true,
-
-        responsiveLayout: 'hide',
-
-        columns: [
-
-            {
-                title: '#',
-                field: 'id',
-                width: 70,
-                sorter: 'number'
-            },
-
-            {
-                title: 'Category Name',
-                field: 'name',
-                headerFilter: 'input'
-            },
-
-            {
-                title: 'Slug',
-                field: 'slug',
-                headerFilter: 'input'
-            },
-
-            {
-                title: 'Sort Order',
-                field: 'sort_order',
-                hozAlign: 'center',
-                sorter: 'number',
-                width: 120
-            },
-
-            {
-                title: 'Status',
-                field: 'is_active',
-                formatter: statusBadge,
-                hozAlign: 'center',
-                width: 120
-            },
-
-            {
-                title: 'Created At',
-                field: 'created_at',
-                formatter: dateFormatter,
-                width: 140
-            }
-
-        ]
-
     });
 
+    if (!response.ok) {
+        throw new Error('Could not refresh category list!');
+    }
 
-    // Global Search
-    document.getElementById('table-filter')
-        .addEventListener('input', function (e) {
+    const html = await response.text();
 
-            const value = e.target.value.trim();
+    const doc = new DOMParser().parseFromString(
+        html,
+        'text/html'
+    );
 
-            if (value) {
+    const newTable = doc.getElementById('categoryTable');
 
-                table.setFilter([
+    if (!newTable) {
+        throw new Error('Category table not found!');
+    }
 
-                    [
+    document.getElementById('categoryTable').innerHTML =
+        newTable.innerHTML;
 
-                        {
-                            field: 'name',
-                            type: 'like',
-                            value: value
-                        },
+    document.getElementById('totalCategories').textContent =
+        newTable.querySelectorAll('tr[id^="category-"]').length;
 
-                        {
-                            field: 'slug',
-                            type: 'like',
-                            value: value
-                        }
+}
 
-                    ]
 
-                ]);
+// =================================
+// INSERT CATEGORY
+// =================================
 
-            } else {
+function addCategory() {
 
-                table.clearFilter();
+    document.getElementById('addForm').reset();
+
+    bootstrap.Modal.getOrCreateInstance(
+        document.getElementById('addModal')
+    ).show();
+
+}
+
+
+async function storeCategory() {
+
+    const button = document.getElementById('saveCategoryBtn');
+
+    const name = document.getElementById('add_name').value.trim();
+
+    const order = document.getElementById('add_order').value;
+
+    const status = document.getElementById('add_status').value;
+
+    if (!name) {
+
+        showMessage('Category name is required!', 'danger');
+
+        return;
+
+    }
+
+    button.disabled = true;
+    button.textContent = 'Saving...';
+
+    try {
+
+        const response = await fetch(storeUrl, {
+
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+
+            body: JSON.stringify({
+
+                name: name,
+
+                sort_order: order === '' ? null : Number(order),
+
+                is_active: status
+
+            })
+
+        });
+
+        await getResult(response);
+
+        await refreshCategories();
+
+        bootstrap.Modal.getInstance(
+            document.getElementById('addModal')
+        ).hide();
+
+        document.getElementById('addForm').reset();
+
+        showMessage('Category created successfully!');
+
+    } catch (error) {
+
+        showMessage(error.message, 'danger');
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = 'Save Category';
+
+    }
+
+}
+
+
+// =================================
+// EDIT CATEGORY
+// =================================
+
+function editCategory(id, name, order, status) {
+
+    document.getElementById('edit_id').value = id;
+
+    document.getElementById('edit_name').value = name;
+
+    document.getElementById('edit_order').value = order ?? '';
+
+    document.getElementById('edit_status').value = status;
+
+    bootstrap.Modal.getOrCreateInstance(
+        document.getElementById('editModal')
+    ).show();
+
+}
+
+
+// =================================
+// UPDATE CATEGORY
+// =================================
+
+async function updateCategory() {
+
+    const button = document.getElementById('updateCategoryBtn');
+
+    const id = document.getElementById('edit_id').value;
+
+    const name = document.getElementById('edit_name').value.trim();
+
+    const order = document.getElementById('edit_order').value;
+
+    const status = document.getElementById('edit_status').value;
+
+    if (!name) {
+
+        showMessage('Category name is required!', 'danger');
+
+        return;
+
+    }
+
+    button.disabled = true;
+    button.textContent = 'Updating...';
+
+    try {
+
+        const response = await fetch(updateUrl, {
+
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+
+            body: JSON.stringify({
+
+                id: id,
+
+                name: name,
+
+                sort_order: order === '' ? null : Number(order),
+
+                is_active: status
+
+            })
+
+        });
+
+        await getResult(response);
+
+        await refreshCategories();
+
+        bootstrap.Modal.getInstance(
+            document.getElementById('editModal')
+        ).hide();
+
+        showMessage('Category updated successfully!');
+
+    } catch (error) {
+
+        showMessage(error.message, 'danger');
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = 'Update Category';
+
+    }
+
+}
+
+
+// =================================
+// DELETE CATEGORY
+// =================================
+
+async function deleteCategory(id) {
+
+    if (!confirm('Are you sure you want to delete this category?')) {
+
+        return;
+
+    }
+
+    try {
+
+        const response = await fetch(
+            `${deleteUrl}/${encodeURIComponent(id)}`,
+            {
+
+                method: 'DELETE',
+
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                }
 
             }
+        );
 
-        });
+        await getResult(response);
 
+        await refreshCategories();
 
-    // Export CSV
-    document.getElementById('export-csv')
-        .addEventListener('click', function () {
+        showMessage('Category deleted successfully!');
 
-            table.download('csv', 'categories.csv');
+    } catch (error) {
 
-        });
+        showMessage(error.message, 'danger');
 
+    }
 
-    // Export JSON
-    document.getElementById('export-json')
-        .addEventListener('click', function () {
-
-            table.download('json', 'categories.json');
-
-        });
-
-
-    // Print
-    document.getElementById('print-table')
-        .addEventListener('click', function () {
-
-            table.print(false, true);
-
-        });
-
-
-    // Pagination Button Design
-    table.on('renderComplete', function () {
-
-        document.querySelectorAll('#table-pagination button')
-            .forEach(function (button) {
-
-                button.classList.add(
-                    'btn',
-                    'btn-sm',
-                    'btn-outline-secondary'
-                );
-
-            });
-
-    });
-
-});
+}
 
 </script>
 

@@ -144,12 +144,12 @@
 
                     </li>
 
-                    <li class="user-footer">
+                    <li class="user-footer d-flex justify-content-between align-items-center">
                         <a href="#" class="btn btn-outline-secondary">
                             Profile
                         </a>
 
-                        <form method="POST" action="{{ route('logout') }}">
+                        <form method="POST" action="{{ route('logout') }}" class="m-0">
                             @csrf
 
                             <button type="submit"

@@ -22,3 +22,6 @@ Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
 
 Route::get('category', [CategoryController::class, 'categoryList'])->name('category.list')->middleware("auth");
+Route::post('/category/store', [CategoryController::class, 'storeCategory'])->name('category.store')->middleware("auth");
+Route::post('/category/update', [CategoryController::class, 'updateCategory'])->name('category.update')->middleware("auth");
+Route::delete('/category/delete/{id}', [CategoryController::class, 'deleteCategory'])->name('category.delete')->middleware("auth");
