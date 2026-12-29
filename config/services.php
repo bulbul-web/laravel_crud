@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'playvanaa' => [
+        'key' => env('PLAYVANAA_API_KEY'),
+    ],
+
 ];

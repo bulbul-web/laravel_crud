@@ -125,7 +125,7 @@
                          alt="User">
 
                     <span class="d-none d-xl-inline">
-                        Admin
+                        {{ Auth::user()->name }}
                     </span>
 
                 </a>
@@ -139,7 +139,7 @@
                              alt="User">
 
                         <p>
-                            Admin - Administrator
+                            {{ Auth::user()->email }}
                         </p>
 
                     </li>
@@ -149,8 +149,7 @@
                             Profile
                         </a>
 
-                        <form method="POST"
-                              action="{{ route('logout') }}">
+                        <form method="POST" action="{{ route('logout') }}">
                             @csrf
 
                             <button type="submit"

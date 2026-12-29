@@ -51,9 +51,9 @@
                 </li>
 
                 {{-- Users --}}
-                <li class="nav-item">
+                <li class="nav-item {{ request()->routeIs('category.list') ? 'menu-open' : '' }}">
                     <a href="#"
-                       class="nav-link">
+                       class="nav-link {{ request()->routeIs('category.list') ? 'active' : '' }}">
 
                         <i class="nav-icon bi bi-tv"></i>
 
@@ -67,7 +67,7 @@
                     <ul class="nav nav-treeview">
 
                         <li class="nav-item">
-                            <a href="#" class="nav-link">
+                            <a href="{{ route('category.list') }}" class="nav-link {{ request()->routeIs('category.list') ? 'active' : '' }}">
                                 <i class="nav-icon bi bi-grid"></i>
                                 <p>Category</p>
                             </a>

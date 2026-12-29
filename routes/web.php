@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
 
 Route::get('/', function () {
     if(Auth::check()){
@@ -18,3 +19,6 @@ Route::get('dashboard', [AuthController::class, 'dashboard'])->name('admin.dashb
 Route::post('regi', [AuthController::class, 'store'])->name('regi.store');
 Route::post('login', [AuthController::class, 'login'])->name('user.login');
 Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+
+
+Route::get('category', [CategoryController::class, 'categoryList'])->name('category.list')->middleware("auth");
