@@ -35,7 +35,7 @@
         <div class="card">
 
             <!-- Card Header -->
-            <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="card-header d-flex justify-content-between align-items-right">
 
                 <h3 class="card-title">Category List</h3>
 

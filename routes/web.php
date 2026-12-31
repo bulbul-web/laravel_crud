@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ChannelController;
 
 Route::get('/', function () {
     if(Auth::check()){
@@ -25,3 +26,31 @@ Route::get('category', [CategoryController::class, 'categoryList'])->name('categ
 Route::post('/category/store', [CategoryController::class, 'storeCategory'])->name('category.store')->middleware("auth");
 Route::post('/category/update', [CategoryController::class, 'updateCategory'])->name('category.update')->middleware("auth");
 Route::delete('/category/delete/{id}', [CategoryController::class, 'deleteCategory'])->name('category.delete')->middleware("auth");
+
+
+
+
+Route::prefix('admin')->name('admin.')->group(function () {
+
+    Route::get('/channels', [ChannelController::class, 'index'])->name('channels.index');
+
+    Route::get('/channels/data', [ChannelController::class, 'data'])->name('channels.data');
+
+    Route::post('/channels', [ChannelController::class, 'store'])->name('channels.store');
+
+    Route::get('/channels/{id}', [ChannelController::class, 'show'])->name('channels.show');
+
+    Route::put('/channels/{id}', [ChannelController::class, 'update'])->name('channels.update');
+
+    Route::delete('/channels/{id}', [ChannelController::class, 'destroy'])
+        ->name('channels.destroy');
+
+    Route::post('/channels/{channelId}/servers', [ChannelController::class, 'storeServer'])
+        ->name('channels.servers.store');
+
+    Route::put('/servers/{id}', [ChannelController::class, 'updateServer'])
+        ->name('servers.update');
+
+    Route::delete('/servers/{id}', [ChannelController::class, 'destroyServer'])
+        ->name('servers.destroy');
+})->middleware("auth");
